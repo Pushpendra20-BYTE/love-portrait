@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Love Portrait: your photo, written in “I love you”</title>
+<meta name="description" content="Turn any photo into a portrait made of “I love you” in 63 languages, and save it as a reel. Free, and the photo never leaves your phone.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#120a14">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Your photo, written in “I love you”">
+<meta property="og:description" content="Make a portrait reel out of “I love you” in 63 languages. Free, right in your browser.">
+<meta property="og:url" content="https://pushpendra20-byte.github.io/love-portrait/">
+<meta property="og:image" content="https://pushpendra20-byte.github.io/love-portrait/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="film.js">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Your photo, written in “I love you”</h1>
+    <p>Pick a photo. The face appears out of thousands of tiny words in 63 languages, ready to post as a reel.</p>
+    <label class="pick" id="drop">
+      <input type="file" id="photo" accept="image/*">
+      <img id="thumb" alt="" hidden>
+      <span id="pickText">Choose a photo</span>
+    </label>
+    <p class="error" id="error" role="alert" hidden></p>
+  </header>
+
+  <section class="stage" aria-label="Your reel">
+    <div class="screen">
+      <canvas id="screen" role="img" aria-label="A heart made of the words I love you in many languages"></canvas>
+      <button type="button" class="play" id="play" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <div class="busy" id="busy" hidden><progress id="bar" max="100" value="0" aria-label="Progress"></progress><span id="step" role="status"></span></div>
+    </div>
+  </section>
+
+  <form id="options">
+    <fieldset id="rest" disabled>
+      <label class="field">Name <small>optional</small><input type="text" id="name" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Written into the portrait"></label>
+      <div class="group" id="wordsBox" role="radiogroup" aria-label="Words" hidden>
+        <label><input type="radio" name="words" value="both" checked><span>With “I love you”</span></label>
+        <label><input type="radio" name="words" value="name"><span>Only the name</span></label>
+      </div>
+      <div class="group" role="radiogroup" aria-label="Colours">
+        <label><input type="radio" name="theme" value="photo" checked><span>Photo colours</span></label>
+        <label><input type="radio" name="theme" value="pink"><span>Pink</span></label>
+        <label><input type="radio" name="theme" value="mono"><span>Black and white</span></label>
+      </div>
+      <div class="group" id="whoBox" role="radiogroup" aria-label="People" hidden>
+        <label><input type="radio" name="who" value="one" checked><span>One person</span></label>
+        <label><input type="radio" name="who" value="all"><span>Everyone</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="main" id="make">Make the video</button>
+        <button type="button" id="picture">Save picture</button>
+      </div>
+    </fieldset>
+    <div class="actions" id="ready" hidden>
+      <button type="button" class="main" id="share" hidden>Share or save</button>
+      <a class="main" id="download">Download video</a>
+    </div>
+    <p class="note" id="tip" hidden>The video has no sound. Add a song when you post it.</p>
+    <p class="note">Your photo stays on this device. Nothing is uploaded.</p>
+  </form>
+</main>
+<noscript><p class="error">Please turn on JavaScript to use this page.</p></noscript>
+</body>
+</html>
