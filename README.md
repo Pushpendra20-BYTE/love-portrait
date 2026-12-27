@@ -14,6 +14,7 @@ Everything happens in the browser. The photo is never uploaded: there is no serv
 | `brain.js` | A worker that finds the face, separates the person from the background, evens out the light and places thousands of words along the lines of the face |
 | `film.js` | Draws the reel with WebGL 2, plus the code window and captions |
 | `save.js` | Encodes the reel as MP4 with WebCodecs; older browsers record it in real time instead |
+| `fetch.js` | Downloads that survive a shaky connection and are kept for the next visit |
 | `models/words.png` | Every phrase, drawn once, so that all scripts look right on every phone |
 
 There is no build step. To run it locally, serve the folder with any web server, for example `python -m http.server`.

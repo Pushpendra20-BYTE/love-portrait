@@ -1,5 +1,6 @@
 import { Film, FPS, SECONDS } from './film.js'
 import { prepare, save } from './save.js'
+import { get } from './fetch.js'
 
 const $ = (id) => document.getElementById(id)
 const show = (id, on) => ($(id).hidden = !on)
@@ -19,8 +20,8 @@ let film, ask = 0, photo = null, made = null, stop = 0
 const words = () => film.phrases.map((p) => [p.w, p.h, p.ink])
 
 async function start() {
-  const get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error('offline'); return r }
-  const [sheet, atlas] = await Promise.all([get('models/words.json').then((r) => r.json()), get('models/words.png').then((r) => r.blob()).then((b) => createImageBitmap(b))]).catch(() => { throw new Error('offline') })
+  brain.postMessage({ type: 'load' })
+  const [sheet, atlas] = await Promise.all([get('models/words.json').then((b) => b.text()).then(JSON.parse), get('models/words.png').then((b) => createImageBitmap(b))])
   // The phrases are light on dark: one channel is enough
   const c = document.createElement('canvas')
   c.width = c.height = 4096
@@ -34,9 +35,8 @@ async function start() {
   c.width = 0
   film = new Film($('screen'), one, sheet)
   film.canvas.addEventListener('webglcontextlost', () => { pause(); fail('The graphics chip was interrupted. Please reload the page.') })
-  brain.postMessage({ type: photo ? 'load' : 'heart', id: ++ask, words: words() })
-  brain.postMessage({ type: 'load' })
-  if (photo) make()
+  if (photo) make(1.2)
+  else brain.postMessage({ type: 'heart', id: ++ask, words: words() })
   setTimeout(prepare, 1500)
 }
 
@@ -72,7 +72,8 @@ const chosen = (name) => document.querySelector(`input[name=${name}]:checked`).v
 let begin = 0, name = '', mode = 'love'
 
 function make(t = 5.2) {
-  if (!film || !photo) return
+  if (!photo) return
+  if (!film) return busy(2, 'Loading')
   stop++                    // a video of the old settings is no longer wanted
   made = null
   for (const id of ['ready', 'tip']) show(id, false)

@@ -1,5 +1,6 @@
 // Finds the people in a photo, evens out its light and decides where every word goes. Runs beside the page, so the page stays smooth.
 import * as ort from './lib/ort.wasm.min.mjs'
+import { get } from './fetch.js'
 
 const W = 1080, SH = 1380, Q = 2
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -8,16 +9,13 @@ const say = (id, percent, text) => postMessage({ id, percent, text })
 // ---------------------------------------------------------------- models
 
 let models
+const arrived = {}, WHOLE = 4.5e6       // bytes so far, and about how many there will be
 const load = () => (models ??= (async () => {
-  const get = async (url) => {
-    const r = await fetch(new URL(url, import.meta.url))
-    if (!r.ok) throw new Error('offline')
-    return r
-  }
+  const bring = (path) => get(path, (size) => (arrived[path] = size))
   const [wasm, face, person] = await Promise.all([
-    get('lib/ort.wasm.gz').then((r) => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
-    get('models/face.onnx').then((r) => r.arrayBuffer()),
-    get('models/person.onnx').then((r) => r.arrayBuffer()),
+    bring('lib/ort.wasm.gz').then((b) => new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
+    bring('models/face.onnx').then((b) => b.arrayBuffer()),
+    bring('models/person.onnx').then((b) => b.arrayBuffer()),
   ])
   ort.env.wasm.numThreads = 1
   ort.env.wasm.wasmPaths = { mjs: new URL('lib/ort-wasm-simd-threaded.mjs', import.meta.url).href }
@@ -484,6 +482,11 @@ self.onmessage = async ({ data: q }) => {
     if (q.type === 'photo') { photo = q.photo; faces = null; seen = {}; return }
     // make: only what the changed setting touches is worked out again
     if (!photo) return
+    const tell = setInterval(() => {
+      const part = Math.min(0.99, Object.values(arrived).reduce((s, v) => s + v, 0) / WHOLE)
+      say(q.id, 2 + part * 8, `Loading: ${Math.floor(part * 100)}%`)
+    }, 250)
+    try { await load() } finally { clearInterval(tell) }
     if (!faces) { say(q.id, 10, 'Finding the face'); faces = await findFaces(photo) }
     const who = q.everyone && faces.length > 1 ? 'all' : 'one'
     if (!seen[who]) {
